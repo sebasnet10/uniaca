@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>UNIACA DINOES PNP</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="login-section">
+  <div class="login-card">
+    <div class="login-header">
+      <img src="logo_uniaca.png" class="login-logo"
+           onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2272%22 height=%2272%22%3E%3Ccircle cx=%2236%22 cy=%2236%22 r=%2236%22 fill=%22%230a7a73%22/%3E%3Ctext x=%2236%22 y=%2243%22 text-anchor=%22middle%22 font-size=%2228%22 font-weight=%22bold%22 fill=%22white%22 font-family=%22Arial%22%3EU%3C/text%3E%3C/svg%3E'">
+      <p class="login-inst">Policía Nacional del Perú · DINOES</p>
+      <p class="login-title">Dirección de Operaciones Especiales</p>
+      <span class="login-badge">SISTEMA UNIACA DINOES PNP</span>
+    </div>
+    <div class="login-body">
+      <label class="field-label">Usuario / CIP</label>
+      <input type="text"     id="userInput" placeholder="Ingrese su usuario" autocomplete="off">
+      <label class="field-label">Contraseña</label>
+      <input type="password" id="passInput" placeholder="Ingrese su contraseña">
+      <button class="btn-login" onclick="acceder()">Iniciar Sesión</button>
+      <div id="login-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TOPBAR ═══════ -->
+<nav class="topbar" id="topbar">
+  <div class="topbar-brand">
+    <img src="logo_uniaca.png" class="topbar-logo"
+         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2230%22 height=%2230%22%3E%3Ccircle cx=%2215%22 cy=%2215%22 r=%2215%22 fill=%22%230a7a73%22/%3E%3Ctext x=%2215%22 y=%2220%22 text-anchor=%22middle%22 font-size=%2213%22 font-weight=%22bold%22 fill=%22white%22 font-family=%22Arial%22%3EU%3C/text%3E%3C/svg%3E'">
+    <span class="topbar-name">UNIACA <span>DINOES</span></span>
+  </div>
+  <div class="topbar-nav">
+    <button class="topbar-btn" id="nav-menu"         onclick="App.abrirModulo('menu')">🏠 Inicio</button>
+    <button class="topbar-btn" id="nav-instructores" onclick="App.abrirModulo('instructores')">👨‍🏫 Instructores</button>
+    <button class="topbar-btn" id="nav-personal"     onclick="App.abrirModulo('personal')">🪖 Personal</button>
+    <button class="topbar-btn" id="nav-cursos"       onclick="App.abrirModulo('cursos')">📚 Cursos</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+    <span id="topbar-user" style="font-size:0.75rem;color:rgba(255,255,255,0.55);"></span>
+    <button class="btn-logout" onclick="salir()">Salir</button>
+  </div>
+</nav>
+
+<!-- ═══════ MAIN CONTENT ═══════ -->
+<div class="main-content" id="main-content" style="display:none;">
+
+  <!-- ─── INICIO / DASHBOARD ─── -->
+  <div id="menu-section">
+    <p class="menu-title">Sistema Integrado UNIACA</p>
+    <p class="menu-sub">Dirección de Operaciones Especiales · DINOES PNP</p>
+
+    <!-- Tira de logos de cursos -->
+    <div class="menu-cursos-strip" id="menu-cursos-strip">
+      <!-- Se genera por JS -->
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card blue">
+        <div class="stat-num" id="stat-total-personal">—</div>
+        <div class="stat-lbl">Total Personal</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-num" id="stat-con-curso">—</div>
+        <div class="stat-lbl">Con Curso CONTRA</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-num" id="stat-instructores">—</div>
+        <div class="stat-lbl">Instructores</div>
+      </div>
+    </div>
+
+    <!-- Módulos -->
+    <div class="module-grid">
+      <div class="module-card" onclick="App.abrirModulo('instructores')">
+        <img src="logo_uniaca.png" class="module-icon"
+             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%23e0f2f0%22/%3E%3Ctext x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2228%22%3E%F0%9F%91%A8%E2%80%8D%F0%9F%8F%AB%3C/text%3E%3C/svg%3E'">
+        <h3>Instructores</h3>
+        <p>Organigrama Jerárquico UNIACA</p>
+      </div>
+      <div class="module-card" onclick="App.abrirModulo('personal')">
+        <img src="efectivo_pnp.png" class="module-icon"
+             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%23e0eaf5%22/%3E%3Ctext x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2228%22%3E%F0%9F%AA%96%3C/text%3E%3C/svg%3E'">
+        <h3>Personal DINOES</h3>
+        <p id="menu-personal-count">Control de Efectivos</p>
+      </div>
+      <div class="module-card" onclick="App.abrirModulo('cursos')">
+        <img src="logo_uniaca.png" class="module-icon"
+             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%23fff3cd%22/%3E%3Ctext x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2228%22%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E'">
+        <h3>Cursos</h3>
+        <p>Relaciones por Especialización</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── INSTRUCTORES — ORGANIGRAMA ─── -->
+  <div id="instructores-section" class="internal-section">
+    <div class="section-header">
+      <span class="section-title">🏛️ Organigrama Jerárquico — Instructores UNIACA</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-pdf btn-sm" onclick="exportarPDF('instructores')">📄 PDF</button>
+        <button class="btn btn-success btn-sm" onclick="Instructores.abrirNuevo()">+ Nuevo</button>
+      </div>
+    </div>
+
+    <div class="org-toolbar">
+      <input type="text" class="search-input" id="searchInst"
+             placeholder="Buscar por nombre o grado…"
+             oninput="Instructores.buscar()"
+             style="max-width:260px;">
+      <div class="org-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#1a1a4e;"></div>General</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#003a70;"></div>Coronel</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1a5276;"></div>Cmdte.</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#054f4b;"></div>Mayor</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1a6632;"></div>Cap.</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3a6611;"></div>Tnte.</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7b5e00;"></div>Alfz.</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6b3a1a;"></div>Subof.</div>
+      </div>
+      <div class="org-zoom-btns">
+        <button class="org-zoom-btn" onclick="Instructores.zoom(-0.15)">−</button>
+        <button class="org-zoom-btn" onclick="Instructores.resetZoom()">⟳</button>
+        <button class="org-zoom-btn" onclick="Instructores.zoom(0.15)">+</button>
+      </div>
+    </div>
+
+    <div class="org-container" id="lista-instructores"></div>
+  </div>
+
+  <!-- ─── PERSONAL ─── -->
+  <div id="personal-section" class="internal-section">
+    <div class="section-header">
+      <span class="section-title">🪖 Personal DINOES PNP</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-pdf btn-sm"     onclick="exportarPDF('personal')">📄 PDF</button>
+        <button class="btn btn-success btn-sm" onclick="Personal.abrirNuevo()">+ Registrar</button>
+      </div>
+    </div>
+    <div class="table-surface">
+      <div class="table-toolbar">
+        <input type="text" class="search-input" id="searchPers"
+               placeholder="Nombre, CIP, DNI, grado…"
+               oninput="Personal.buscar()">
+        <select class="filter-select" id="filterGrado" onchange="Personal.buscar()">
+          <option value="">Todos los grados</option>
+          <optgroup label="── Oficiales Generales ──">
+            <option value="GRAL.">General PNP</option>
+            <option value="TGRAL.">Tte. General PNP</option>
+          </optgroup>
+          <optgroup label="── Oficiales Superiores ──">
+            <option value="CRNL.">Coronel PNP</option>
+            <option value="CMDTE.">Comandante PNP</option>
+          </optgroup>
+          <optgroup label="── Oficiales Subalternos ──">
+            <option value="MAY.">Mayor PNP</option>
+            <option value="MAY. S">Mayor S PNP</option>
+            <option value="CAP.">Capitán PNP</option>
+            <option value="TNTE.">Teniente PNP</option>
+            <option value="ALFZ.">Alférez PNP</option>
+          </optgroup>
+          <optgroup label="── Suboficiales ──">
+            <option value="SS">Sub. Superior</option>
+            <option value="SB">Sub. Brigadier</option>
+            <option value="ST1">Sub. Técnico 1ra</option>
+            <option value="ST2">Sub. Técnico 2da</option>
+            <option value="ST3">Sub. Técnico 3ra</option>
+            <option value="S1">Sub. 1ra</option>
+            <option value="S2">Sub. 2da</option>
+            <option value="S3">Sub. 3ra</option>
+          </optgroup>
+        </select>
+        <select class="filter-select" id="filterCurso" onchange="Personal.buscar()">
+          <option value="">Todos</option>
+          <option value="con">Con curso CONTRA</option>
+          <option value="sin">Sin curso CONTRA</option>
+        </select>
+        <input type="text" class="filter-select" id="filterDenom"
+               placeholder="Filtrar unidad…"
+               oninput="Personal.buscar()"
+               style="min-width:130px;">
+        <span class="counter-badge" id="totalCounter">0 efectivos</span>
+      </div>
+      <div id="loading-personal" class="loading-indicator">
+        <div class="spinner"></div><br>Cargando base de datos…
+      </div>
+      <div class="table-wrap" id="table-wrap" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36px;">#</th>
+              <th onclick="Personal.sortBy('grado')">Grado ↕</th>
+              <th onclick="Personal.sortBy('nombres')">Apellidos y Nombres ↕</th>
+              <th class="col-cip">CIP</th>
+              <th>DNI</th>
+              <th class="col-labor">Unidad</th>
+              <th onclick="Personal.sortBy('contra')">Curso CONTRA ↕</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="bodyPers"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <label style="font-size:0.76rem;color:var(--muted);">Filas:</label>
+          <select class="rows-select" id="rowsPerPage" onchange="Personal.cambiarFilas()">
+            <option value="25">25</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="9999">Todos</option>
+          </select>
+        </div>
+        <span class="page-info" id="page-info"></span>
+        <div class="page-controls" id="page-controls"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CURSOS ─── -->
+  <div id="cursos-section" class="internal-section">
+    <div class="section-header">
+      <span class="section-title">📚 Cursos de Especialización</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-pdf btn-sm"     onclick="exportarPDF('cursos')">📄 PDF</button>
+        <button class="btn btn-success btn-sm" onclick="Cursos.abrirImportExcel()">📊 Importar Excel</button>
+      </div>
+    </div>
+
+    <div class="cursos-filtros">
+      <div class="filtros-titulo">🎖️ Seleccione un curso para ver su relación</div>
+      <div class="curso-chips" id="cursos-chips-cont">
+        <div class="loading-indicator" style="padding:10px;">Cargando…</div>
+      </div>
+    </div>
+
+    <div id="cursos-resultado-cont">
+      <div style="text-align:center;padding:50px 20px;color:var(--muted);">
+        <div style="font-size:3rem;margin-bottom:12px;">📋</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px;color:var(--dk);">Seleccione un curso</div>
+        <div style="font-size:0.82rem;">Use los botones de arriba para filtrar</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-content -->
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer class="main-footer">
+  Gestión <strong>Coronel PNP Víctor Alberto OLIVA ANGULO</strong> &nbsp;|&nbsp; UNIACA DINOES<br>
+  Desarrollado por <strong>S1 PNP Félix Sebastián PARISUAÑA RAMOS</strong> © 2026
+  &nbsp;|&nbsp;
+  <button onclick="resetearBD()" style="background:none;border:none;color:var(--muted);font-size:0.68rem;cursor:pointer;text-decoration:underline;font-family:inherit;">Resetear BD</button>
+</footer>
+
+<div id="toast-container"></div>
+
+<!-- ═══════ MODAL PERSONAL ═══════ -->
+<div id="modalPers" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 id="modalPersTitle">Datos del Efectivo</h3>
+      <button class="btn-close" onclick="cerrarModal('modalPers')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-inputs">
+        <div class="field-group">
+          <label>Grado PNP</label>
+          <input type="text" id="p_grado" placeholder="CRNL. / SS / S1…" list="lista-grados">
+          <datalist id="lista-grados">
+            <option value="GRAL."><option value="TGRAL."><option value="CRNL."><option value="CMDTE.">
+            <option value="MAY."><option value="MAY. S"><option value="CAP."><option value="TNTE."><option value="ALFZ.">
+            <option value="SS"><option value="SB"><option value="ST1"><option value="ST2"><option value="ST3">
+            <option value="S1"><option value="S2"><option value="S3"><option value="S3 S.">
+            <option value="EC. TE."><option value="EC. AA."><option value="EC. PC."><option value="CAS">
+          </datalist>
+        </div>
+        <div class="field-group" style="grid-column:span 2;">
+          <label>Apellidos y Nombres</label>
+          <input type="text" id="p_nombres" placeholder="APELLIDO APELLIDO, NOMBRE NOMBRE">
+        </div>
+        <div class="field-group"><label>CIP</label><input type="text" id="p_cip"></div>
+        <div class="field-group"><label>DNI</label><input type="text" id="p_dni"></div>
+        <div class="field-group"><label>Celular</label><input type="text" id="p_cel"></div>
+        <div class="field-group"><label>Labor Específica</label><input type="text" id="p_labor"></div>
+        <div class="field-group"><label>Denominación / Unidad</label><input type="text" id="p_denom"></div>
+        <div class="field-group"><label>Tipo sangre / Ref</label><input type="text" id="p_otros"></div>
+        <div class="field-group"><label>F. Nacimiento</label><input type="date" id="p_fnac"></div>
+        <div class="field-group"><label>F. Incorporación</label><input type="date" id="p_finc"></div>
+        <div class="field-group">
+          <label>¿Tiene Curso CONTRA?</label>
+          <select id="p_contra" onchange="Personal.onChangeCursoContra()">
+            <option value="NO TIENE">No tiene</option>
+            <option value="SI">Sí tiene</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group" id="contra_detail_group" style="display:none;margin-top:6px;">
+        <label>Nº / Denominación del Curso CONTRA</label>
+        <input type="text" id="p_contra_detail" placeholder="Ej: XLIII, COPES LXXII…">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-gray"    onclick="cerrarModal('modalPers')">Cancelar</button>
+      <button class="btn btn-primary" onclick="Personal.guardar()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL INSTRUCTOR ═══════ -->
+<div id="modalInst" class="modal-overlay">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-top">
+      <h3 id="instModalTitle">Nuevo Instructor</h3>
+      <button class="btn-close" onclick="cerrarModal('modalInst')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="i_editId">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field-group">
+          <label>Grado PNP</label>
+          <input type="text" id="i_rango" placeholder="CRNL. / SS / S1…" list="lista-grados-inst">
+          <datalist id="lista-grados-inst">
+            <option value="GRAL."><option value="CRNL."><option value="CMDTE."><option value="MAY.">
+            <option value="CAP."><option value="TNTE."><option value="ALFZ.">
+            <option value="SS"><option value="SB"><option value="ST1"><option value="ST2"><option value="ST3">
+            <option value="S1"><option value="S2"><option value="S3">
+          </datalist>
+        </div>
+        <div class="field-group">
+          <label>Apellidos y Nombres</label>
+          <input type="text" id="i_nombre" placeholder="APELLIDO APELLIDO, NOMBRE NOMBRE">
+        </div>
+        <div class="field-group">
+          <label>Cargo / Área</label>
+          <input type="text" id="i_cargo" placeholder="Jefe UNIACA / Instructor de Área">
+        </div>
+        <div class="field-group">
+          <label>Nombre del archivo de foto</label>
+          <input type="text" id="i_foto" placeholder="coronel-oliva.jpg">
+          <small style="color:var(--muted);font-size:0.68rem;margin-top:2px;">Carpeta: imagenes/instructores/ · (.jpg .jpeg .png)</small>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-gray"    onclick="cerrarModal('modalInst')">Cancelar</button>
+      <button class="btn btn-primary" onclick="Instructores.guardar()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL DETALLE EFECTIVO ═══════ -->
+<div id="modalDetalle" class="modal-overlay">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-top">
+      <h3>Detalle del Efectivo</h3>
+      <button class="btn-close" onclick="cerrarModal('modalDetalle')">✕</button>
+    </div>
+    <div class="modal-body" id="detalleContenido"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="cerrarModal('modalDetalle')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL IMPORTAR EXCEL ═══════ -->
+<div id="modalImportExcel" class="modal-overlay">
+  <div class="modal-box" style="max-width:640px;">
+    <div class="modal-top">
+      <h3>📊 Importar Relación desde Excel</h3>
+      <button class="btn-close" onclick="cerrarModal('modalImportExcel')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:12px;padding:10px 14px;background:#f0faf9;border-radius:8px;border-left:4px solid var(--dk);">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:0.78rem;color:var(--dk);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;">Curso seleccionado</div>
+        <div id="importCursoNombre" style="font-weight:600;font-size:0.86rem;"></div>
+      </div>
+      <div style="margin-bottom:12px;padding:10px 14px;background:#fffbeb;border-radius:8px;border-left:4px solid var(--accent);font-size:0.78rem;">
+        <strong>Formato esperado:</strong> columnas <code>GRADO</code> · <code>APELLIDOS Y NOMBRES</code> · <code>CIP</code> · <code>DNI</code><br>
+        La primera fila debe ser encabezado. Acepta .xlsx y .xls
+      </div>
+      <div class="field-group">
+        <label>Seleccionar archivo Excel</label>
+        <input type="file" id="importExcelFile" accept=".xlsx,.xls"
+               style="padding:8px;border:1.5px solid var(--border);border-radius:7px;font-size:0.82rem;cursor:pointer;"
+               onchange="Cursos.procesarExcel()">
+      </div>
+      <div id="importPreview"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-gray" onclick="cerrarModal('modalImportExcel')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SCRIPTS ═══════ -->
+<script src="personal_data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
